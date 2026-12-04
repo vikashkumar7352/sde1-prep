@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6366f1">
+<meta name="description" content="SDE-1 interview question bank with a progress tracker: OOP, DBMS, SQL, OS, Networks, LLD, HLD, C++, APIs and more.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>SDE-1 Interview Prep Tracker</title>
+<style>
+:root{
+ --bg:#f4f5fb;--card:#fff;--text:#1b2033;--muted:#6b7385;--border:#e7e9f3;
+ --accent:#6366f1;--accent2:#eef0ff;--ok:#10b981;--star:#f59e0b;
+ --shadow:0 1px 2px rgba(20,24,50,.04),0 10px 30px rgba(20,24,50,.07);
+}
+[data-theme=dark]{
+ --bg:#0b0e1a;--card:#141830;--text:#e8eaf6;--muted:#98a0bd;--border:#232948;
+ --accent:#818cf8;--accent2:#1d2245;--ok:#34d399;
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.5;
+ background:var(--bg);min-height:100vh}
+button,select,input[type=search]{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:9px 12px;outline:none;transition:.15s}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+input[type=search]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 14px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#ec4899 100%);color:#fff;padding:calc(26px + env(safe-area-inset-top)) 0 64px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.hero::before{width:280px;height:280px;right:-60px;top:-100px}
+.hero::after{width:180px;height:180px;left:-50px;bottom:-90px}
+.hero .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:relative;z-index:1}
+.brand{flex:1;min-width:230px}
+.brand h1{margin:0;font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.15;letter-spacing:-.02em}
+.brand p{margin:6px 0 14px;opacity:.9;font-size:.95rem}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:8px 14px;min-width:84px}
+.chip b{display:block;font-size:1.25rem;line-height:1.2}
+.chip span{font-size:.72rem;opacity:.9;text-transform:uppercase;letter-spacing:.05em}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bg{stroke:rgba(255,255,255,.25)}
+.ring .fg{stroke:#fff;stroke-dasharray:289;stroke-dashoffset:289;transition:stroke-dashoffset .6s ease}
+.ring .pc{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1.5rem}
+
+/* toolbar */
+.toolbar{position:sticky;top:8px;z-index:30;margin-top:-34px;padding-top:env(safe-area-inset-top)}
+.toolbar .box{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:150px}
+.toolbar .box button{padding:9px 13px}
+#more{margin-top:8px}
+#more .box{justify-content:flex-start}
+#menuBtn{display:none}
+
+/* layout */
+.layout{display:flex;gap:18px;padding:18px 14px 60px;max-width:1200px;margin:0 auto}
+nav{width:300px;flex:none;position:sticky;top:84px;align-self:flex-start;max-height:calc(100vh - 100px);overflow:auto;padding:2px 4px 4px 2px;scrollbar-width:thin}
+.ni{display:flex;gap:11px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--border)}
+.ni .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:1.2rem;flex:none;background:hsl(var(--h) 85% 92%)}
+[data-theme=dark] .ni .ic{background:hsl(var(--h) 40% 22%)}
+.ni .tx{flex:1;min-width:0}
+.ni .nm{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;font-weight:600}
+.ni .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ni .nm span:last-child{color:var(--muted);font-weight:500;flex:none}
+.ni .bar{margin-top:6px}
+.ni.active{border-color:hsl(var(--h) 70% 60%);box-shadow:0 0 0 3px hsl(var(--h) 80% 60% / .2)}
+.ni.full .nm span:last-child{color:var(--ok)}
+.bar{height:6px;background:var(--accent2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:hsl(var(--h,150) 70% 50%);transition:width .35s}
+main{flex:1;min-width:0}
+
+/* section header */
+.sec-head{--c1:hsl(var(--h) 75% 56%);--c2:hsl(calc(var(--h) + 45) 75% 50%);background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px}
+.sec-head .row{display:flex;gap:14px;align-items:center}
+.sec-head .big{font-size:2rem;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.sec-head h2{margin:0;font-size:1.3rem;line-height:1.25}
+.sec-head .pri{font-size:.8rem;opacity:.92}
+.sec-head .meta{display:flex;justify-content:space-between;font-size:.85rem;margin:14px 0 6px;font-weight:600}
+.sec-head .bar{background:rgba(255,255,255,.3);height:8px}
+.sec-head .bar>i{background:#fff}
+.note{background:var(--accent2);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:.88rem;white-space:pre-line}
+.secnote{margin-top:0}
+
+/* subsections */
+details{background:var(--card);border:1px solid var(--border);border-radius:16px;margin:0 0 12px;overflow:hidden;box-shadow:var(--shadow)}
+summary{cursor:pointer;padding:13px 16px;font-weight:700;display:flex;align-items:center;gap:10px;list-style:none;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:.2s;flex:none;margin-right:4px}
+details[open]>summary::before{transform:rotate(45deg)}
+summary .t{flex:1}
+summary small{color:var(--muted);font-weight:600;background:var(--accent2);padding:2px 10px;border-radius:99px;white-space:nowrap}
+details.complete summary small{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.qs .note{margin:0 12px 10px}
+
+/* question rows */
+.q{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 10px 16px;border-top:1px solid var(--border);transition:background .15s}
+.q:hover{background:var(--accent2)}
+.q label{flex:1;display:flex;gap:11px;cursor:pointer;min-width:0;align-items:flex-start}
+.q input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid var(--border);border-radius:7px;flex:none;margin:1px 0 0;cursor:pointer;display:grid;place-items:center;background:var(--card);transition:.15s}
+.q input:hover{border-color:var(--ok)}
+.q input:checked{background:var(--ok);border-color:var(--ok)}
+.q input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.q .n{color:var(--muted);min-width:26px;flex:none;text-align:right;font-variant-numeric:tabular-nums;font-size:.88rem;padding-top:1px}
+.q .t{word-break:break-word}
+.q.done .t{text-decoration:line-through;color:var(--muted)}
+.star{border:0!important;background:none!important;font-size:1.25rem;padding:0 6px!important;color:var(--muted);line-height:1.4;border-radius:8px}
+.star:hover{transform:scale(1.2)}
+.star.on{color:var(--star)}
+.empty{padding:50px 20px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:16px}
+.prep table{border-collapse:collapse;width:calc(100% - 24px);margin:0 12px 12px;font-size:.9rem}
+.prep td,.prep th{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left}
+.prep th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.prep .note{margin:0 12px 12px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#111827;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:99;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 14px 30px}
+
+@media(max-width:820px){
+ #menuBtn{display:inline-block}
+ .layout{display:block;padding:14px 10px 50px}
+ nav{display:none;position:static;width:auto;max-height:none;margin-bottom:14px}
+ nav.open{display:block}
+ .hero{padding-bottom:58px;border-radius:0 0 26px 26px}
+ .ring{width:96px;height:96px}
+ .ring .pc{font-size:1.2rem}
+ .q{padding:12px 8px 12px 12px}
+ .star{font-size:1.5rem;padding:0 8px!important}
+ .chip{min-width:0;flex:1}
+ .sec-head{padding:15px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="brand">
+   <h1>SDE-1 Interview Prep</h1>
+   <p>Tick off every question. Your progress saves automatically on this device.</p>
+   <div class="stats">
+    <div class="chip"><b id="sDone">0</b><span>Done</span></div>
+    <div class="chip"><b id="sLeft">0</b><span>Left</span></div>
+    <div class="chip"><b id="sStar">0</b><span>Starred</span></div>
+    <div class="chip"><b id="sSecs">0/0</b><span>Sections</span></div>
+   </div>
+  </div>
+  <div class="ring">
+   <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="oRing" cx="50" cy="50" r="46"/></svg>
+   <div class="pc" id="oPct">0%</div>
+  </div>
+ </div>
+</header>
+
+<div class="toolbar">
+ <div class="wrap">
+  <div class="box">
+   <button id="menuBtn" aria-label="Sections">☰ Sections</button>
+   <input type="search" id="search" placeholder="🔎 Search questions…" aria-label="Search">
+   <select id="filter" aria-label="Filter">
+    <option value="all">All</option><option value="todo">Not done</option><option value="done">Done</option><option value="star">★ Starred</option>
+   </select>
+   <button id="themeBtn" aria-label="Toggle theme" title="Theme">🌓</button>
+   <button id="moreBtn" aria-label="More" title="Backup &amp; reset">⋯</button>
+  </div>
+  <div id="more" hidden>
+   <div class="box">
+    <button id="syncBtn">☁ Cloud sync: off</button>
+    <button id="exportBtn">⬇ Export progress</button>
+    <button id="importBtn">⬆ Import progress</button>
+    <button id="resetBtn">🗑 Reset all</button>
+    <input type="file" id="file" accept="application/json" hidden>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="layout">
+ <nav id="nav"></nav>
+ <main id="main"></main>
+</div>
+<footer>Progress is stored in this browser. Use ⋯ → Export to back it up.</footer>
+<div id="toast" role="status"></div>
+
+<script id="data" type="text/plain">
+@ 1. OOP (Object-Oriented Programming) | Priority 1: Deep
+## A. OOP fundamentals
+1. What is object-oriented programming?
+2. What are the four pillars of OOP?
+3. What is a class and an object?
+4. What is the difference between a class and an object?
+5. What are data members and member functions?
+6. What is encapsulation?
+7. What is abstraction?
+8. What is inheritance?
+9. What is polymorphism?
+10. What is the difference between compile-time and runtime polymorphism?
+11. What is the difference between abstraction and encapsulation?
+12. What is the difference between inheritance and composition?
+13. What is message passing in OOP?
+14. What is dynamic binding?
+15. What is the difference between procedural programming and OOP?
+## B. Constructors and destructors
+16. What is a constructor?
+17. What are the different types of constructors in C++?
+18. What is a default constructor?
+19. What is a parameterized constructor?
+20. What is a copy constructor?
+21. What is a move constructor?
+22. What is a constructor initializer list?
+23. Can constructors be overloaded?
+24. Can constructors be virtual?
+25. What is a destructor?
+26. Can a destructor be overloaded?
+27. What happens if a base class destructor is not virtual?
+28. In what order are constructors and destructors called in inheritance?
+29. What is the difference between shallow copy and deep copy?
+## C. Inheritance
+30. What are the different types of inheritance?
+31. What is multiple inheritance?
+32. What is multilevel inheritance?
+33. What is hierarchical inheritance?
+34. What is hybrid inheritance?
+35. What is the diamond problem?
+36. How does virtual inheritance solve the diamond problem?
+37. What is the difference between public, private and protected inheritance?
+38. Can a derived class access private members of its base class?
+39. What happens when a derived class defines a function with the same name as its base class?
+## D. Polymorphism and virtual functions
+40. What is function overloading?
+41. What is function overriding?
+42. What is operator overloading?
+43. What is a virtual function?
+44. What is a pure virtual function?
+45. What is an abstract class?
+46. Can we create an object of an abstract class?
+47. What is a virtual table (vtable)?
+48. What is a virtual pointer (vptr)?
+49. Can static functions be virtual?
+50. Can constructors be virtual?
+51. What is the difference between early and late binding?
+52. What is the difference between function overloading and overriding?
+## E. Access control and memory
+53. What are public, private and protected access modifiers?
+54. What is the difference between struct and class in C++?
+55. What is the this pointer?
+56. What are static data members?
+57. What are static member functions?
+58. What is a friend function?
+59. What is a friend class?
+60. What is the difference between stack and heap memory?
+61. What is dynamic memory allocation?
+62. What is the difference between new/delete and malloc/free?
+63. What is a memory leak?
+64. What is a dangling pointer?
+65. What is a smart pointer?
+66. Explain unique_ptr, shared_ptr and weak_ptr.
+67. What is RAII?
+## F. Practical OOP questions
+68. Design a class for a bank account.
+69. How would you prevent an object from being created without valid data?
+70. Design a vehicle class with different vehicle types.
+71. When would you use composition instead of inheritance?
+72. How would you design a payment system supporting multiple payment methods?
+73. How would you make a class immutable?
+74. How would you prevent users from directly modifying sensitive data?
+75. When would you use an abstract class instead of an interface-like design?
+
+@ 2. DBMS | Priority 2: Deep
+## A. Database fundamentals
+1. What is a DBMS?
+2. What is an RDBMS?
+3. What is the difference between DBMS and RDBMS?
+4. What is a relational database?
+5. What are tables, rows and columns?
+6. What is a schema?
+7. What are primary keys and foreign keys?
+8. What is a candidate key?
+9. What is a super key?
+10. What is a composite key?
+11. What is a unique key?
+12. What is the difference between primary key and unique key?
+13. What is referential integrity?
+14. What are constraints in SQL?
+15. What is the difference between DELETE, TRUNCATE and DROP?
+## B. Normalization
+16. What is database normalization?
+17. Why do we need normalization?
+18. What is data redundancy?
+19. What are insertion, update and deletion anomalies?
+20. What is 1NF?
+21. What is 2NF?
+22. What is 3NF?
+23. What is BCNF?
+24. What is the difference between 3NF and BCNF?
+25. What is denormalization?
+26. When would you denormalize a database?
+27. How would you normalize a table containing repeated customer and order information?
+## C. Transactions and ACID
+28. What is a database transaction?
+29. Explain ACID properties.
+30. What is atomicity?
+31. What is consistency?
+32. What is isolation?
+33. What is durability?
+34. What is COMMIT?
+35. What is ROLLBACK?
+36. What is a SAVEPOINT?
+37. What is a dirty read?
+38. What is a non-repeatable read?
+39. What is a phantom read?
+40. What are transaction isolation levels?
+41. Explain Read Uncommitted.
+42. Explain Read Committed.
+43. Explain Repeatable Read.
+44. Explain Serializable.
+45. Which isolation level provides the strongest isolation?
+46. What is a lost update problem?
+## D. Indexing
+47. What is an index?
+48. Why do we need indexing?
+49. How does an index improve query performance?
+50. What is a clustered index?
+51. What is a non-clustered index?
+52. What is a composite index?
+53. What is a unique index?
+54. What is a B-tree?
+55. What is a B+ tree?
+56. Why are B+ trees commonly used in databases?
+57. What is a hash index?
+58. What are the disadvantages of indexing?
+59. Can too many indexes reduce performance?
+60. Why might a database not use an index?
+61. What is a covering index?
+62. What is index selectivity?
+63. How would you decide which columns to index?
+## E. Locking and concurrency
+64. What is concurrency control?
+65. What is a lock?
+66. What is a shared lock?
+67. What is an exclusive lock?
+68. What is the difference between shared and exclusive locks?
+69. What is a deadlock in a database?
+70. How does a database detect deadlocks?
+71. How can database deadlocks be prevented?
+72. What is optimistic locking?
+73. What is pessimistic locking?
+74. What is two-phase locking?
+75. What is MVCC?
+76. What is the difference between locking and MVCC?
+## F. Practical DBMS scenarios
+77. Two users try to book the same seat simultaneously. How would you prevent double booking?
+78. Two bank transactions try to update the same account balance. How do you handle this?
+79. A transaction updates two tables but fails halfway. What should happen?
+80. How would you maintain consistency when transferring money between two accounts?
+81. Your database has millions of records. How would you improve query performance?
+82. A query suddenly becomes slow. How would you investigate?
+83. How would you handle multiple users updating the same record?
+84. How would you prevent duplicate records?
+85. When would you use a transaction?
+86. How would you handle a transaction that needs to update multiple tables?
+
+@ 3. SQL | Priority 3: Deep, including query writing
+## A. SQL fundamentals
+1. What is SQL?
+2. What are DDL, DML, DCL and TCL?
+3. What is the difference between WHERE and HAVING?
+4. What is the difference between GROUP BY and ORDER BY?
+5. What is the difference between UNION and UNION ALL?
+6. What is the difference between DISTINCT and GROUP BY?
+7. What is the difference between COUNT(*) and COUNT(column)?
+8. What is NULL in SQL?
+9. How do you compare NULL values?
+10. What is the difference between IN and EXISTS?
+11. What is a subquery?
+12. What is a correlated subquery?
+13. What is a CTE?
+14. What is a recursive CTE?
+15. What is a view?
+16. What is a materialized view?
+17. What is a stored procedure?
+18. What is a trigger?
+19. What is a SQL function?
+20. What is the difference between a stored procedure and a function?
+## B. Joins
+21. What is a JOIN?
+22. Explain INNER JOIN.
+23. Explain LEFT JOIN.
+24. Explain RIGHT JOIN.
+25. Explain FULL OUTER JOIN.
+26. What is CROSS JOIN?
+27. What is SELF JOIN?
+28. What is the difference between INNER JOIN and LEFT JOIN?
+29. What happens when you join tables without a matching condition?
+30. How do you find records present in one table but missing from another?
+31. How do you join three or more tables?
+32. What is the difference between a JOIN and a subquery?
+## C. Aggregate functions and window functions
+33. What are aggregate functions?
+34. Explain COUNT, SUM, AVG, MIN and MAX.
+35. What is a window function?
+36. What is the difference between GROUP BY and a window function?
+37. Explain ROW_NUMBER().
+38. Explain RANK().
+39. Explain DENSE_RANK().
+40. What is the difference between RANK and DENSE_RANK?
+41. What is PARTITION BY?
+42. What is OVER()?
+43. What are LEAD() and LAG()?
+44. What is a running total?
+45. How do you calculate a moving average?
+## D. Practical SQL queries
+> Assume these tables:
+Employee(employee_id, name, department_id, salary, manager_id)
+Department(department_id, department_name)
+Orders(order_id, customer_id, amount, order_date)
+Customer(customer_id, name, email)
+46. Find the second-highest salary.
+47. Find the Nth-highest salary.
+48. Find the highest salary in each department.
+49. Find the top three highest-paid employees in each department.
+50. Find employees earning more than their managers.
+51. Find employees who do not belong to any department.
+52. Find departments that have no employees.
+53. Find duplicate email addresses.
+54. Delete duplicate records while retaining one record.
+55. Find employees who have the same salary.
+56. Find the department with the highest average salary.
+57. Find the total salary of each department.
+58. Find customers who have never placed an order.
+59. Find customers who have placed more than five orders.
+60. Find the latest order for each customer.
+61. Find the top-selling customer by total order amount.
+62. Calculate monthly revenue.
+63. Calculate cumulative monthly revenue.
+64. Find employees whose salary is above the company average.
+65. Find employees who joined in the last 30 days.
+66. Find consecutive days on which a customer placed orders.
+67. Find the percentage contribution of each department to total salary.
+68. Find the third order placed by each customer.
+69. Find customers who placed orders in every month.
+70. Find the difference between each employee's salary and their department's average salary.
+## E. SQL performance
+71. How do you optimize a slow SQL query?
+72. What is an execution plan?
+73. What is a full table scan?
+74. How does indexing affect JOIN performance?
+75. Why should you avoid SELECT *?
+76. What is query cardinality?
+77. What is the N+1 query problem?
+78. How can pagination be implemented in SQL?
+79. What is the difference between offset pagination and keyset pagination?
+80. How would you troubleshoot a query that is slow despite having an index?
+
+@ 4. Operating Systems | Priority 4: Deep on core concepts
+## A. Process and thread
+1. What is an operating system?
+2. What is a process?
+3. What is a thread?
+4. What is the difference between a process and a thread?
+5. What is a multithreaded process?
+6. What is a parent process?
+7. What is a child process?
+8. What is a process control block (PCB)?
+9. What is a thread control block (TCB)?
+10. What are the different process states?
+11. What is context switching?
+12. Why is context switching expensive?
+13. What is a zombie process?
+14. What is an orphan process?
+15. What is a daemon process?
+16. What is a system call?
+17. What is the difference between user mode and kernel mode?
+## B. CPU scheduling
+18. What is CPU scheduling?
+19. What is FCFS?
+20. What is SJF?
+21. What is SRTF?
+22. What is Round Robin scheduling?
+23. What is priority scheduling?
+24. What is starvation?
+25. What is aging?
+26. What is turnaround time?
+27. What is waiting time?
+28. What is response time?
+29. What is the difference between preemptive and non-preemptive scheduling?
+30. Which scheduling algorithm is suitable for time-sharing systems?
+## C. Memory management
+31. What is virtual memory?
+32. What is physical memory?
+33. What is paging?
+34. What is segmentation?
+35. What is the difference between paging and segmentation?
+36. What is a page fault?
+37. What happens when a page fault occurs?
+38. What is a page table?
+39. What is a TLB?
+40. How does a TLB improve performance?
+41. What is demand paging?
+42. What is page replacement?
+43. Explain FIFO page replacement.
+44. Explain LRU page replacement.
+45. Explain Optimal page replacement.
+46. What is thrashing?
+47. What is fragmentation?
+48. What is internal fragmentation?
+49. What is external fragmentation?
+50. What is swapping?
+## D. Synchronization and deadlocks
+51. What is a critical section?
+52. What is a race condition?
+53. What is a mutex?
+54. What is a semaphore?
+55. What is the difference between mutex and semaphore?
+56. What is a binary semaphore?
+57. What is a counting semaphore?
+58. What is a monitor?
+59. What is a deadlock?
+60. What are the four necessary conditions for deadlock?
+61. What is deadlock prevention?
+62. What is deadlock avoidance?
+63. What is deadlock detection?
+64. What is the Banker's algorithm?
+65. What is livelock?
+66. What is starvation in synchronization?
+67. What is the difference between deadlock and starvation?
+## E. Practical OS questions
+68. Your application is using 100% CPU. How would you investigate?
+69. Your application is consuming too much memory. What could be the reason?
+70. What happens when you open an application?
+71. What happens when multiple threads access the same variable?
+72. How would you prevent a race condition?
+73. Two threads are waiting for each other's locks. What is happening?
+74. Why is creating too many threads problematic?
+75. When would you use multithreading?
+76. When would you use multiprocessing?
+77. What happens when a process crashes?
+78. How does the OS manage multiple applications running simultaneously?
+
+@ 5. Computer Networks | Priority 5: Strong fundamentals
+## A. Networking fundamentals
+1. What is a computer network?
+2. What is the OSI model?
+3. Explain all seven OSI layers.
+4. What is the TCP/IP model?
+5. What is the difference between OSI and TCP/IP?
+6. What is an IP address?
+7. What is the difference between IPv4 and IPv6?
+8. What is a MAC address?
+9. What is a port number?
+10. What is a socket?
+11. What is the difference between a public and private IP?
+12. What is NAT?
+13. What is a subnet?
+14. What is a gateway?
+15. What is a router?
+16. What is a switch?
+17. What is the difference between a router and a switch?
+## B. TCP and UDP
+18. What is TCP?
+19. What is UDP?
+20. What is the difference between TCP and UDP?
+21. What is a TCP three-way handshake?
+22. What is a TCP four-way termination?
+23. What is the difference between SYN, ACK and FIN?
+24. What is TCP flow control?
+25. What is congestion control?
+26. What is packet loss?
+27. What is retransmission?
+28. What is a TCP timeout?
+29. What is the sliding window protocol?
+30. Why does HTTP generally use TCP in traditional HTTP/1.1 and HTTP/2?
+31. What is QUIC, and how is it related to HTTP/3?
+## C. HTTP and HTTPS
+32. What is HTTP?
+33. What is HTTPS?
+34. What is the difference between HTTP and HTTPS?
+35. What is TLS?
+36. What happens during a TLS handshake?
+37. What are HTTP methods?
+38. Explain GET, POST, PUT, PATCH and DELETE.
+39. What is the difference between PUT and PATCH?
+40. What are HTTP status codes?
+41. Explain 200, 201, 204, 301, 400, 401, 403, 404, 409, 429 and 500.
+42. What are HTTP headers?
+43. What are request headers and response headers?
+44. What are cookies?
+45. What is a session?
+46. What is the difference between cookies and sessions?
+47. What is stateless communication?
+48. What is idempotency?
+49. What is an idempotency key?
+## D. DNS and application networking
+50. What is DNS?
+51. How does DNS resolution work?
+52. What is a DNS cache?
+53. What is a CDN?
+54. What is a proxy?
+55. What is a reverse proxy?
+56. What is a load balancer?
+57. What is the difference between a forward proxy and reverse proxy?
+58. What happens when you enter a URL in your browser?
+59. How does a browser communicate with a server?
+60. What happens if DNS resolution fails?
+61. What happens if a server is unreachable?
+62. What is a firewall?
+63. What is a VPN?
+## E. Practical networking scenarios
+64. Your API is taking too long to respond. How would you identify whether the issue is network-related or server-related?
+65. Your application works locally but not on another machine. What would you check?
+66. What happens if two applications try to use the same port?
+67. Why might an API return a 502 or 504 error?
+68. Why might a website work with an IP address but not its domain name?
+69. What happens if a TCP connection is interrupted?
+70. How would you secure communication between two services?
+
+@ 6. LLD (Low-Level Design) | Priority 6: Practise designing systems
+> Interviewers may ask you to design a small system and explain your classes, methods and relationships.
+## A. Design fundamentals
+1. What is low-level design?
+2. What is the difference between LLD and HLD?
+3. What are SOLID principles?
+4. Explain Single Responsibility Principle.
+5. Explain Open/Closed Principle.
+6. Explain Liskov Substitution Principle.
+7. Explain Interface Segregation Principle.
+8. Explain Dependency Inversion Principle.
+9. What is coupling?
+10. What is cohesion?
+11. What is the difference between tight coupling and loose coupling?
+12. What is dependency injection?
+13. What is composition over inheritance?
+14. What is an association?
+15. What is aggregation?
+16. What is composition?
+17. What is the difference between aggregation and composition?
+18. What is UML?
+19. What is a class diagram?
+20. What is an interface in object-oriented design?
+## B. Design patterns
+21. What is a design pattern?
+22. What are the three main categories of design patterns?
+23. What is the Singleton pattern?
+24. How would you implement a thread-safe Singleton?
+25. What is the Factory pattern?
+26. What is the Abstract Factory pattern?
+27. What is the Builder pattern?
+28. What is the Strategy pattern?
+29. What is the Observer pattern?
+30. What is the Adapter pattern?
+31. What is the Decorator pattern?
+32. What is the Facade pattern?
+33. What is the difference between Factory and Abstract Factory?
+34. When would you use Strategy instead of multiple if-else statements?
+35. What problems can Singleton introduce?
+## C. Practical LLD problems
+> For each problem, practise identifying entities, classes, interfaces, relationships, methods and extensibility.
+36. Design a parking lot.
+37. Design a library management system.
+38. Design a bank account management system.
+39. Design an ATM.
+40. Design a movie ticket booking system.
+41. Design an elevator system.
+42. Design a vending machine.
+43. Design a restaurant ordering system.
+44. Design a cab booking system.
+45. Design a hotel booking system.
+46. Design a payment gateway.
+47. Design a notification system supporting email, SMS and push notifications.
+48. Design a food delivery system.
+49. Design a chess game.
+50. Design a logging framework.
+51. Design a rate limiter.
+52. Design a file system.
+53. Design a split-bill application.
+54. Design a shopping cart.
+55. Design an inventory management system.
+## D. LLD follow-up questions
+56. How would you add a new payment method without modifying existing code?
+57. How would you make your design thread-safe?
+58. How would you handle invalid states?
+59. How would you make your design extensible?
+60. How would you avoid creating a God class?
+61. How would you handle concurrent bookings?
+62. How would you test your design?
+63. How would you handle failures in one component without affecting others?
+
+@ 7. HLD and System Design Fundamentals | Priority 9: Basic understanding
+> At your experience level, learn the fundamentals and practise simple designs. You don't need to become an expert in distributed systems.
+## A. Architecture fundamentals
+1. What is system design?
+2. What is high-level design?
+3. What is the difference between monolithic and microservices architecture?
+4. What is a client-server architecture?
+5. What is a three-tier architecture?
+6. What is horizontal scaling?
+7. What is vertical scaling?
+8. What is scalability?
+9. What is availability?
+10. What is reliability?
+11. What is fault tolerance?
+12. What is redundancy?
+13. What is a single point of failure?
+14. What is a bottleneck?
+15. What is latency?
+16. What is throughput?
+17. What is the CAP theorem?
+18. What is eventual consistency?
+19. What is strong consistency?
+## B. Caching
+20. What is caching?
+21. Why do we need caching?
+22. What is Redis?
+23. What is an in-memory cache?
+24. What is cache hit and cache miss?
+25. What is cache eviction?
+26. Explain LRU and LFU.
+27. What is cache invalidation?
+28. What is cache-aside?
+29. What is write-through caching?
+30. What is write-back caching?
+31. What is cache stampede?
+32. How would you prevent stale data in a cache?
+## C. Load balancing and scaling
+33. What is a load balancer?
+34. What is round-robin load balancing?
+35. What is least-connections load balancing?
+36. What is health checking?
+37. What happens when one server goes down?
+38. What is autoscaling?
+39. What is a reverse proxy?
+40. What is a CDN?
+41. What is database replication?
+42. What is database sharding?
+43. What is database partitioning?
+44. What is read replica?
+45. How would you handle increased traffic on an application?
+## D. API and distributed system basics
+46. What is REST API?
+47. What is API versioning?
+48. What is pagination?
+49. What is rate limiting?
+50. What is authentication?
+51. What is authorization?
+52. What is JWT?
+53. What is OAuth?
+54. What is a message queue?
+55. What is asynchronous processing?
+56. What is Kafka?
+57. What is the difference between synchronous and asynchronous communication?
+58. What is retry logic?
+59. What is exponential backoff?
+60. What is a circuit breaker?
+61. What is a timeout?
+62. What is a service discovery mechanism?
+## E. Basic system-design exercises
+63. Design a URL shortener.
+64. Design a notification service.
+65. Design a file upload service.
+66. Design a simple chat application.
+67. Design a news feed.
+68. Design an online shopping application.
+69. Design a ticket booking application.
+70. Design a simple rate limiter.
+
+@ 8. C++ and Programming Language Fundamentals | Priority 1: Deep (with OOP)
+> Since C++ is your primary language, keep these fundamentals strong. This is separate from DSA.
+## A. C++ fundamentals
+1. What are the differences between C and C++?
+2. What is the difference between a pointer and a reference?
+3. What is a const pointer?
+4. What is a pointer to const?
+5. What is the difference between const and constexpr?
+6. What is the difference between static and extern?
+7. What is the difference between pass by value and pass by reference?
+8. What is the difference between auto and explicit types?
+9. What is a namespace?
+10. What is function overloading?
+11. What is inline function?
+12. What is a lambda expression?
+13. What is exception handling?
+14. What are try, catch and throw?
+15. What is the difference between compile-time and runtime errors?
+16. What is undefined behavior?
+17. What is a header file?
+18. What is the difference between declaration and definition?
+19. What is the compilation process in C++?
+20. What is the difference between static and dynamic linking?
+## B. STL and standard library
+21. What is STL?
+22. What is the difference between vector and array?
+23. What is the difference between vector and list?
+24. What is the difference between map and unordered_map?
+25. What is the difference between set and unordered_set?
+26. What is the difference between stack and queue?
+27. What is a priority queue?
+28. What is an iterator?
+29. What is an iterator invalidation?
+30. What is the difference between push_back() and emplace_back()?
+31. What is the difference between reserve() and resize()?
+32. What is the time complexity of common STL operations?
+33. What is a custom comparator?
+34. What is the difference between sort() and stable_sort()?
+35. What are templates?
+36. What is function template specialization?
+## C. Modern C++
+37. What is move semantics?
+38. What is an lvalue and an rvalue?
+39. What is an rvalue reference?
+40. What is std::move()?
+41. What is perfect forwarding?
+42. What is a smart pointer?
+43. What is the Rule of Three?
+44. What is the Rule of Five?
+45. What is the Rule of Zero?
+46. What is std::optional?
+47. What is std::variant?
+48. What is std::thread?
+49. What is std::mutex?
+50. What is std::lock_guard?
+51. What is std::unique_lock?
+52. What is a condition variable?
+53. What is a future and promise?
+54. What is an atomic variable?
+
+@ 9. REST APIs and Backend Fundamentals | Priority 7: Strong fundamentals
+## A. API fundamentals
+1. What is an API?
+2. What is a REST API?
+3. What are REST constraints?
+4. What is a resource in REST?
+5. How do you design REST endpoints?
+6. What is the difference between GET and POST?
+7. What is the difference between PUT and PATCH?
+8. What is idempotency?
+9. What is API versioning?
+10. What is request validation?
+11. What is serialization?
+12. What is deserialization?
+13. What is JSON?
+14. What is XML?
+15. What are HTTP headers?
+16. What is CORS?
+17. What is pagination?
+18. What is filtering and sorting in APIs?
+## B. Backend concepts
+19. What happens when a client sends an API request?
+20. What is the request-response lifecycle?
+21. What is middleware?
+22. What is authentication?
+23. What is authorization?
+24. What is session management?
+25. What is JWT authentication?
+26. What is password hashing?
+27. Why should passwords not be stored in plain text?
+28. What is input validation?
+29. What is rate limiting?
+30. What is API throttling?
+31. What is logging?
+32. What is exception handling?
+33. How should an API return errors?
+34. How do you handle duplicate requests?
+35. How do you secure an API?
+36. How would you prevent SQL injection?
+37. What is the N+1 query problem?
+38. How would you handle a slow external API?
+39. What is a connection pool?
+40. What is a database connection timeout?
+## C. Practical API scenarios
+41. Design an API for user registration and login.
+42. Design APIs for an e-commerce shopping cart.
+43. How would you implement pagination for 10 million records?
+44. How would you prevent duplicate payment requests?
+45. How would you handle a failed database operation?
+46. How would you implement role-based access?
+47. How would you handle an API that receives 10,000 requests per second?
+48. How would you handle a client retrying the same request?
+49. How would you protect an API from malicious inputs?
+50. How would you troubleshoot an API returning intermittent 500 errors?
+
+@ 10. Git and Version Control | Priority 10: Practical basics
+1. What is Git?
+2. What is the difference between Git and GitHub?
+3. What is a repository?
+4. What is a branch?
+5. What is a commit?
+6. What is a merge?
+7. What is a merge conflict?
+8. How do you resolve a merge conflict?
+9. What is the difference between merge and rebase?
+10. What is cherry-pick?
+11. What is git stash?
+12. What is git reset?
+13. What is git revert?
+14. What is the difference between reset and revert?
+15. What is git fetch?
+16. What is git pull?
+17. What is git push?
+18. What is a pull request?
+19. What is code review?
+20. What is .gitignore?
+21. How do you undo the last commit?
+22. How do you recover a deleted branch?
+23. How do you handle a situation where two developers modify the same file?
+24. What is a rebase conflict?
+25. What is a good branching strategy?
+
+@ 11. Linux and Command Line | Priority 10: Practical basics
+## A. Basic commands
+1. What is Linux?
+2. What is a shell?
+3. What is the difference between Linux and Unix?
+4. What does pwd do?
+5. What does ls do?
+6. What does cd do?
+7. What does mkdir do?
+8. What does rm do?
+9. What does cp do?
+10. What does mv do?
+11. What does cat do?
+12. What does less do?
+13. What does grep do?
+14. What does find do?
+15. What does tail -f do?
+16. What is the difference between > and >>?
+17. What is a pipe?
+18. What is the difference between && and ;?
+## B. Processes and permissions
+19. How do you check running processes?
+20. What is ps?
+21. What is top?
+22. What is htop?
+23. What is kill?
+24. What is the difference between SIGTERM and SIGKILL?
+25. How do you check disk usage?
+26. How do you check memory usage?
+27. What are file permissions?
+28. What does chmod do?
+29. What does chown do?
+30. What is an environment variable?
+31. How do you check which process is using a particular port?
+32. How do you check application logs?
+## C. Practical questions
+33. Your application is not starting on a Linux server. How would you debug it?
+34. How would you find errors in a large log file?
+35. How would you identify a process consuming excessive memory?
+36. How would you identify which process is using port 8080?
+37. How would you search for a particular string across multiple files?
+38. How would you monitor a running application?
+39. How would you check whether a server is reachable?
+
+@ 12. Docker and Deployment Fundamentals | Priority 10: Practical basics
+1. What is Docker?
+2. Why do we use containers?
+3. What is the difference between a virtual machine and a container?
+4. What is a Docker image?
+5. What is a Docker container?
+6. What is a Dockerfile?
+7. What is Docker Compose?
+8. What is a Docker volume?
+9. What is port mapping?
+10. What is a Docker network?
+11. What is a container registry?
+12. What is Docker Hub?
+13. What is the difference between COPY and ADD?
+14. What are Docker layers?
+15. How do you reduce Docker image size?
+16. What is a multi-stage build?
+17. How do you view container logs?
+18. How do you restart a container?
+19. How do you persist data when a container is deleted?
+20. What happens when a container exits?
+21. How would you troubleshoot a container that keeps restarting?
+22. How would you deploy an application using Docker?
+
+@ 13. Cloud and AWS Fundamentals | Priority 10: Practical basics
+> Since your work already involves AWS, be ready to explain the services you have actually used and their purpose.
+## A. Cloud fundamentals
+1. What is cloud computing?
+2. What are IaaS, PaaS and SaaS?
+3. What is public cloud?
+4. What is private cloud?
+5. What is hybrid cloud?
+6. What is scalability in cloud computing?
+7. What is elasticity?
+8. What is high availability?
+9. What is fault tolerance?
+10. What is disaster recovery?
+## B. AWS services
+11. What is Amazon EC2?
+12. What is Amazon S3?
+13. What is Amazon RDS?
+14. What is Amazon DynamoDB?
+15. What is AWS Lambda?
+16. What is AWS IAM?
+17. What is an IAM role?
+18. What is an IAM policy?
+19. What is a VPC?
+20. What is a subnet?
+21. What is a security group?
+22. What is a Network ACL?
+23. What is Route 53?
+24. What is CloudFront?
+25. What is an Elastic Load Balancer?
+26. What is Auto Scaling?
+27. What is AWS Glue?
+28. What is Amazon Redshift?
+29. What is Amazon Athena?
+## C. Practical AWS questions
+30. How would you host a simple web application on AWS?
+31. How would you store uploaded files securely?
+32. How would you restrict access to an S3 bucket?
+33. What is the difference between an IAM user and an IAM role?
+34. How would you give an EC2 instance access to an S3 bucket?
+35. How would you secure an EC2 instance?
+36. How would you make an application highly available?
+37. How would you monitor an AWS application?
+38. How would you troubleshoot an EC2 instance that is not reachable?
+39. How would you reduce AWS infrastructure costs?
+40. What happens if an AWS region becomes unavailable?
+
+@ 14. Testing and Debugging | Priority 8: Practical understanding
+## A. Testing fundamentals
+1. What is software testing?
+2. What is unit testing?
+3. What is integration testing?
+4. What is system testing?
+5. What is end-to-end testing?
+6. What is regression testing?
+7. What is smoke testing?
+8. What is sanity testing?
+9. What is the difference between unit and integration testing?
+10. What is a test case?
+11. What is a test scenario?
+12. What is test coverage?
+13. What is code coverage?
+14. What is mocking?
+15. What is stubbing?
+16. What is the difference between mocking and stubbing?
+17. What is TDD?
+18. What is BDD?
+## B. Practical debugging
+19. How do you debug an application that crashes unexpectedly?
+20. How do you identify a memory leak?
+21. How do you debug a slow-running function?
+22. How do you debug an intermittent issue?
+23. How do you investigate an exception occurring only in production?
+24. How do you identify whether an issue is caused by code, database or network?
+25. How do you reproduce a bug?
+26. What information should you collect before fixing a production bug?
+27. How would you investigate a failed API request?
+28. How would you test edge cases?
+29. How would you test concurrent operations?
+30. What is root cause analysis?
+
+@ 15. Project and Work Experience | Priority 11: Deep knowledge of your work
+> Extremely important. At 1 year of experience, interviewers may spend a substantial part of the interview on what you have actually worked on. Prepare these using your real Accenture project experience.
+## A. Project understanding
+1. Explain your current project.
+2. What problem does your project solve?
+3. What is the architecture of your application?
+4. What technologies are used?
+5. What is your role in the project?
+6. What are your daily responsibilities?
+7. What is the end-to-end workflow?
+8. What happens when a request enters the application?
+9. What are the main components of the application?
+10. How do the different components communicate?
+11. What database does your application use?
+12. What AWS services are used and why?
+13. What is the deployment process?
+14. How is your code tested?
+15. How is production monitored?
+## B. Individual contribution
+16. What feature did you independently implement?
+17. What was the most challenging task you handled?
+18. What technical decision did you make?
+19. What issue did you debug?
+20. How did you identify the root cause?
+21. What was the most difficult bug you encountered?
+22. How did you improve performance?
+23. Did you ever disagree with a technical decision?
+24. How do you review code?
+25. How do you handle code review feedback?
+26. How do you collaborate with other developers?
+27. What would you improve in your current project?
+28. What did you learn from your project?
+## C. Scenario-based experience questions
+29. Tell me about a production issue you faced.
+30. Tell me about a time when your code failed testing.
+31. What would you do if a task could not be completed within the deadline?
+32. What would you do if you were assigned an unfamiliar technology?
+33. What would you do if a teammate's code introduced a bug?
+34. How would you handle a requirement that is unclear?
+35. How would you handle a code change that breaks existing functionality?
+36. How do you prioritize multiple tasks?
+37. How would you approach optimizing a slow application?
+38. What would you do if you found a critical security vulnerability?
+
+@ 16. Real-world combined scenarios | Must prepare
+> These combine multiple subjects. Interviewers want to see how you think, not whether you can repeat definitions.
+1. An API is responding slowly. Explain how you would debug it from the client to the database.
+2. Two users are booking the last available seat simultaneously. How would you prevent double booking?
+3. Your application suddenly starts returning 500 errors. What would you investigate?
+4. A database query takes 10 seconds instead of 100 milliseconds. How would you troubleshoot it?
+5. Your application works locally but fails after deployment. What would you check?
+6. A server has 100% CPU utilization. How would you find the problem?
+7. A server has run out of memory. What could be responsible?
+8. Two threads are updating the same account balance. How would you ensure correctness?
+9. A user clicks the payment button twice. How would you avoid charging them twice?
+10. Your application needs to handle a sudden tenfold increase in traffic. What would you change?
+11. A service depends on an external API that is frequently unavailable. How would you handle it?
+12. A user uploads a very large file. How would you process it efficiently?
+13. A database is unavailable for a few minutes. What should happen to incoming requests?
+14. Your application has multiple instances. How would you manage user sessions?
+15. How would you securely store and retrieve sensitive user information?
+16. How would you prevent one user's data from being accessed by another user?
+17. Your application has duplicate records. How would you identify and fix the issue?
+18. How would you deploy a new version without significant downtime?
+19. A new feature causes an existing feature to stop working. How would you investigate?
+20. How would you design an application that supports millions of records without making every request slow?
+</script>
+
+<script id="prep" type="text/plain">
+1|OOP + C++|Deep
+2|DBMS|Deep
+3|SQL|Deep, including query writing
+4|OS|Deep on core concepts
+5|Computer Networks|Strong fundamentals
+6|LLD|Practise designing systems
+7|REST APIs|Strong fundamentals
+8|Testing and debugging|Practical understanding
+9|HLD|Basic understanding
+10|Git, Linux, Docker, AWS|Practical basics
+11|Project discussion|Deep knowledge of your work
+</script>
+
+<script>
+(function(){
+const KEY='sde1prep.v1';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICONS=['🧱','🗄️','🔍','⚙️','🌐','📐','🏗️','💻','🔌','🌿','🐧','🐳','☁️','🧪','💼','🎯'];
+const hue=id=>(id*37+225)%360;
+
+// ---- parse data ----
+const sections=[];
+let sec=null,sub=null;
+document.getElementById('data').textContent.split('\n').forEach(raw=>{
+  const line=raw.trim(); if(!line)return;
+  if(line.startsWith('@ ')){
+    const [title,pri]=line.slice(2).split('|').map(s=>s.trim());
+    sec={id:sections.length+1,title:title.replace(/^\d+\.\s*/,''),pri,subs:[]};sections.push(sec);
+    sub={title:'',qs:[],notes:[]};sec.subs.push(sub);
+  }else if(line.startsWith('## ')){
+    sub={title:line.slice(3),qs:[],notes:[]};sec.subs.push(sub);
+  }else if(line.startsWith('> ')){
+    sub.notes.push(line.slice(2));
+  }else{
+    const m=line.match(/^(\d+)\.\s+(.*)$/);
+    if(m)sub.qs.push({id:sec.id+'-'+m[1],n:+m[1],t:m[2]});
+    else sub.notes.push(line);
+  }
+});
+sections.forEach(s=>{s.subs=s.subs.filter(x=>x.qs.length);s.total=s.subs.reduce((a,x)=>a+x.qs.length,0)});
+
+// ---- state ----
+let state={done:{},star:{},ui:{theme:null,sec:1}};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.done)state=Object.assign(state,r)}catch(e){}
+state.ui=state.ui||{theme:null,sec:1};
+state.star=state.star||{};
+state.updated=state.updated||0;
+const save=(quiet)=>{
+  if(!quiet)state.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  if(!quiet)schedulePush();
+};
+
+// ---- cloud sync (optional) ----
+const SK='sde1prep.synckey';
+const getKey=()=>{try{return localStorage.getItem(SK)||''}catch(e){return ''}};
+let pushT;
+function setStatus(t){$('syncBtn').textContent='☁ Cloud sync: '+t}
+function schedulePush(){
+  if(!getKey())return;
+  setStatus('saving…');clearTimeout(pushT);pushT=setTimeout(push,800);
+}
+async function api(method,body){
+  const r=await fetch('/api/progress',{method,headers:{'x-sync-key':getKey(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  return r;
+}
+async function push(){
+  try{
+    const r=await api('PUT',{done:state.done,star:state.star,updated:state.updated});
+    setStatus(r.ok?'saved ✓':r.status===401?'wrong key':r.status===501?'not set up':'error');
+  }catch(e){setStatus('offline')}
+}
+async function pull(){
+  if(!getKey()){setStatus('off');return}
+  setStatus('syncing…');
+  try{
+    const r=await api('GET');
+    if(r.status===401){setStatus('wrong key');return}
+    if(!r.ok){setStatus(r.status===501?'not set up':'error');return}
+    const c=await r.json();
+    if(c.done&&c.updated>state.updated){
+      state.done=c.done;state.star=c.star||{};state.updated=c.updated;save(true);renderAll();setStatus('synced ✓');
+    }else if(state.updated>(c.updated||0)){await push()}
+    else setStatus('synced ✓');
+  }catch(e){setStatus('offline')}
+}
+let cur=state.ui.sec||1,query='',filt='all';
+
+const $=id=>document.getElementById(id);
+const doneCount=s=>s.subs.reduce((a,x)=>a+x.qs.filter(q=>state.done[q.id]).length,0);
+const pct=(d,t)=>t?Math.round(d/t*100):0;
+
+function applyTheme(){
+  const t=state.ui.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  document.documentElement.dataset.theme=t;
+}
+
+let toastT;
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function renderNav(){
+  $('nav').innerHTML=sections.map(s=>{
+    const d=doneCount(s),p=pct(d,s.total);
+    return `<button data-s="${s.id}" style="--h:${hue(s.id)}" class="ni ${s.id===cur?'active':''} ${d===s.total?'full':''}"><span class="ic">${ICONS[s.id-1]||'📘'}</span><span class="tx"><span class="nm"><span>${esc(s.title)}</span><span>${d===s.total?'✓ ':''}${d}/${s.total}</span></span><div class="bar"><i style="width:${p}%"></i></div></span></button>`;
+  }).join('');
+}
+
+function renderOverall(){
+  const tot=sections.reduce((a,s)=>a+s.total,0),d=sections.reduce((a,s)=>a+doneCount(s),0);
+  const p=pct(d,tot);
+  $('oPct').textContent=p+'%';
+  $('oRing').style.strokeDashoffset=289*(1-(tot?d/tot:0));
+  $('sDone').textContent=d;
+  $('sLeft').textContent=tot-d;
+  $('sStar').textContent=Object.keys(state.star).length;
+  $('sSecs').textContent=sections.filter(s=>doneCount(s)===s.total).length+'/'+sections.length;
+}
+
+function match(q){
+  if(filt==='done'&&!state.done[q.id])return false;
+  if(filt==='todo'&&state.done[q.id])return false;
+  if(filt==='star'&&!state.star[q.id])return false;
+  if(query&&!q.t.toLowerCase().includes(query))return false;
+  return true;
+}
+
+function qHtml(q){
+  const d=!!state.done[q.id],s=!!state.star[q.id];
+  return `<div class="q ${d?'done':''}" data-id="${q.id}"><label><input type="checkbox" ${d?'checked':''}><span class="n">${q.n}.</span><span class="t">${esc(q.t)}</span></label><button class="star ${s?'on':''}" title="Star for revision" aria-label="Star">${s?'★':'☆'}</button></div>`;
+}
+
+function prepHtml(){
+  const rows=document.getElementById('prep').textContent.trim().split('\n').map(l=>l.split('|'));
+  return `<details class="prep"><summary><span class="t">🧭 Recommended preparation order</span></summary><table><tr><th>#</th><th>Subject</th><th>Depth</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table><div class="note">Don't memorize answers. Understand each concept well enough to explain it, write an example and handle follow-up questions.</div></details>`;
+}
+
+function renderMain(){
+  const searching=query||filt!=='all';
+  const list=searching?sections:[sections.find(s=>s.id===cur)];
+  let html='';
+  if(!searching)html+=prepHtml();
+  let any=false;
+  list.forEach(s=>{
+    const d=doneCount(s),p=pct(d,s.total);
+    let body='';
+    s.subs.forEach(sb=>{
+      const qs=sb.qs.filter(match);
+      if(!qs.length)return;
+      any=true;
+      const sd=sb.qs.filter(q=>state.done[q.id]).length;
+      const notes=sb.notes.length?`<div class="note">${esc(sb.notes.join('\n'))}</div>`:'';
+      body+=`<details open class="${sd===sb.qs.length?'complete':''}"><summary><span class="t">${esc(sb.title||'Questions')}</span><small>${sd}/${sb.qs.length}</small></summary><div class="qs">${notes}${qs.map(qHtml).join('')}</div></details>`;
+    });
+    if(!body)return;
+    html+=`<div class="sec-head fade" style="--h:${hue(s.id)}"><div class="row"><div class="big">${ICONS[s.id-1]||'📘'}</div><div><h2>${esc(s.id+'. '+s.title)}</h2><div class="pri">${esc(s.pri||'')}</div></div></div><div class="meta"><span class="cnt">${d}/${s.total} done</span><span class="p">${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`+body;
+  });
+  if(!any)html+='<div class="empty">🔍 No questions match.</div>';
+  $('main').innerHTML=html;
+}
+
+function renderAll(){renderNav();renderOverall();renderMain()}
+
+// ---- events ----
+$('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-s]');if(!b)return;
+  cur=+b.dataset.s;state.ui.sec=cur;save();
+  query='';filt='all';$('search').value='';$('filter').value='all';
+  $('nav').classList.remove('open');renderAll();scrollTo({top:0});
+});
+$('main').addEventListener('click',e=>{
+  const row=e.target.closest('.q');if(!row)return;
+  const id=row.dataset.id;
+  if(e.target.closest('.star')){
+    state.star[id]?delete state.star[id]:state.star[id]=1;
+    save();
+    const on=!!state.star[id],b=row.querySelector('.star');
+    b.classList.toggle('on',on);b.textContent=on?'★':'☆';
+    renderOverall();
+    if(filt==='star'&&!on){const y=scrollY;renderMain();scrollTo({top:y})}
+  }
+});
+$('main').addEventListener('change',e=>{
+  if(e.target.type!=='checkbox')return;
+  const row=e.target.closest('.q'),id=row.dataset.id;
+  e.target.checked?state.done[id]=1:delete state.done[id];
+  save();
+  row.classList.toggle('done',e.target.checked);
+  renderNav();renderOverall();
+  const s=sections.find(x=>x.id===cur),dn=doneCount(s);
+  if(filt!=='all'||query){
+    const y=scrollY;renderMain();scrollTo({top:y});
+  }else{
+    document.querySelectorAll('#main details:not(.prep)').forEach(d=>{
+      const qs=d.querySelectorAll('.q').length,done=d.querySelectorAll('.q.done').length;
+      d.querySelector('summary small').textContent=done+'/'+qs;
+      d.classList.toggle('complete',done===qs);
+    });
+    const p=pct(dn,s.total),h=document.querySelector('.sec-head');
+    if(h){h.querySelector('.cnt').textContent=dn+'/'+s.total+' done';h.querySelector('.p').textContent=p+'%';h.querySelector('.bar i').style.width=p+'%'}
+  }
+  if(e.target.checked&&dn===s.total)toast('🎉 '+s.title+' complete!');
+});
+$('search').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();renderMain()});
+$('filter').addEventListener('change',e=>{filt=e.target.value;renderMain()});
+$('menuBtn').onclick=()=>$('nav').classList.toggle('open');
+$('themeBtn').onclick=()=>{state.ui.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme()};
+$('moreBtn').onclick=()=>{$('more').hidden=!$('more').hidden};
+$('exportBtn').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));
+  a.download='sde1-prep-progress.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const o=JSON.parse(r.result);
+    if(!o||typeof o.done!=='object')throw 0;
+    state={done:o.done||{},star:o.star||{},ui:o.ui||state.ui};save();applyTheme();renderAll();toast('Progress imported');
+  }catch(_){alert('Invalid progress file.')}};
+  r.readAsText(f);e.target.value='';
+};
+$('resetBtn').onclick=()=>{
+  if(confirm('Clear all ticks and stars? Export first if you want a backup.')){
+    state.done={};state.star={};save();renderAll();
+  }
+};
+
+$('syncBtn').onclick=()=>{
+  const cur=getKey();
+  const k=prompt(cur?'Cloud sync is on. Enter a new passphrase, or leave empty to turn it off:':'Enter your sync passphrase (the SYNC_KEY set in Vercel). Use the same one on every device:',cur?'':'');
+  if(k===null)return;
+  try{k.trim()?localStorage.setItem(SK,k.trim()):localStorage.removeItem(SK)}catch(e){}
+  if(!k.trim())setStatus('off');else pull();
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+
+applyTheme();renderAll();setStatus(getKey()?'syncing…':'off');pull();
+})();
+</script>
+</body>
+</html>
